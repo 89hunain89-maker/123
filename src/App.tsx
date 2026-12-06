@@ -71,6 +71,10 @@ export default function App() {
         }
         if (Array.isArray(prodData.products) && prodData.products.length > 0) {
           setProducts(prodData.products);
+          const validIds = new Set(
+            (prodData.products as Product[]).map((p) => p.product_id)
+          );
+          setCart((prev) => prev.filter((item) => validIds.has(item.product_id)));
         }
       }
     } catch {
@@ -83,6 +87,31 @@ export default function App() {
   useEffect(() => {
     fetchCatalogue();
   }, [fetchCatalogue]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const orderRef = params.get('order_ref');
+    if (!orderRef) return;
+
+    fetch(`/api/orders/${encodeURIComponent(orderRef.trim())}`)
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as { order?: Order };
+      })
+      .then((data) => {
+        if (data?.order) {
+          setConfirmedOrder(data.order);
+          if (data.order.payment.payment_status === 'Paid') {
+            setCart([]);
+          }
+          setView('confirmation');
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      })
+      .catch(() => {
+        // Ignore transient lookup errors
+      });
+  }, []);
 
   useEffect(() => {
     try {

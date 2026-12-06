@@ -203,6 +203,28 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         return;
       }
 
+      if (
+        data.requires_gateway &&
+        data.gateway_mode === 'payfast_redirect' &&
+        data.redirect_url &&
+        data.form_fields &&
+        typeof data.form_fields === 'object'
+      ) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = String(data.redirect_url);
+        for (const [k, v] of Object.entries(data.form_fields as Record<string, string>)) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = k;
+          input.value = String(v);
+          form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
       if (data.requires_gateway && data.gateway_session_id) {
         setCardHolder(fullName);
         setGatewayError(null);

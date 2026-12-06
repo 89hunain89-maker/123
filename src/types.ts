@@ -11,7 +11,13 @@ export type OrderStatus =
 
 export type PaymentMethod = 'COD' | 'CARD_GATEWAY';
 
-export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Cancelled' | 'Refunded';
+export type PaymentStatus =
+  | 'Pending'
+  | 'Paid'
+  | 'Failed'
+  | 'Cancelled'
+  | 'Refund_Required'
+  | 'Refunded';
 
 export interface Category {
   category_id: string;
