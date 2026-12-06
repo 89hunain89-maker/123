@@ -1,0 +1,6 @@
+{
+  "name": "NeonFit Gym Store",
+  "description": "Dark, neon-inspired gym and strength-training equipment e-commerce store for Pakistan with PKR pricing, nationwide delivery estimates, COD and hosted card checkout, and admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
