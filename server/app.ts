@@ -8,7 +8,11 @@ import {
   verifyPayFastIpn,
 } from './payfast.ts';
 import { NeonFitStore, parseBigIntId } from './store.ts';
-import { isSupabaseAdminConfigured, SupabaseConfigError } from './supabase.ts';
+import {
+  getSupabaseServiceKeyRole,
+  isSupabaseAdminConfigured,
+  SupabaseConfigError,
+} from './supabase.ts';
 import type {
   AddressInfo,
   CustomerInfo,
@@ -220,6 +224,7 @@ export function createApp(): express.Express {
     res.json({
       ok: true,
       supabaseConfigured: isSupabaseAdminConfigured(),
+      supabaseKeyRole: getSupabaseServiceKeyRole(),
       payfastConfigured: isPayFastConfigured(),
     });
   });
@@ -927,6 +932,13 @@ export function createApp(): express.Express {
       return;
     }
     const msg = err instanceof Error ? err.message : 'Internal server error.';
+    if (msg.toLowerCase().includes('permission denied for ')) {
+      res.status(503).json({
+        error: `${msg}. Run GRANT USAGE ON SCHEMA public TO service_role, anon, authenticated; GRANT ALL ON TABLE public.categories, public.products TO service_role; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role; in Supabase SQL Editor.`,
+        code: 'SUPABASE_PERMISSION_DENIED',
+      });
+      return;
+    }
     if (msg.includes('SESSION_SECRET')) {
       res.status(503).json({ error: msg, code: 'CONFIGURATION_REQUIRED' });
       return;
